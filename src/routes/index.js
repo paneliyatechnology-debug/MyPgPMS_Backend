@@ -18,6 +18,7 @@ import pgRoutes from './pg.routes.js';
 import dashboardRoutes from './dashboard.routes.js';
 import communityRoutes from './community.routes.js';
 import auditRoutes from './audit.routes.js';
+import contactRoutes from './contact.routes.js';
 import { success } from '../utils/apiResponse.js';
 import { authenticate, requireActivePg } from '../middlewares/auth.middleware.js';
 
@@ -36,6 +37,9 @@ router.get('/health', (req, res) => {
 
 // ─── Public auth routes (login, register, OTP, refresh) ─────────────────────
 router.use('/auth', authRoutes);
+
+// ─── Contact & Support routes (public submit, protected admin management) ────
+router.use('/contact', contactRoutes);
 
 // ─── Cron / internal jobs (no pg check needed) ──────────────────────────────
 router.use('/crons', cronRoutes);

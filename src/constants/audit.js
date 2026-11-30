@@ -17,6 +17,7 @@ export const AUDIT_MODULES = {
   BUILDING: 'BUILDING',
   FLOOR: 'FLOOR',
   COMMUNITY: 'COMMUNITY',
+  CONTACT: 'CONTACT',
 };
 
 export const AUDIT_ACTIONS = {

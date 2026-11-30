@@ -27,6 +27,7 @@ const MODULE_DISPLAY_MAP = {
   FLOOR: 'Floors',
   COMMUNITY: 'Community',
   LAUNDRY: 'Laundry',
+  CONTACT: 'Support & Inquiries',
 };
 
 /**
