@@ -172,6 +172,12 @@
       "key": "auditId",
       "value": "1",
       "type": "string"
+    },
+    {
+      "key": "contactId",
+      "value": "1",
+      "type": "string",
+      "description": "Contact message inquiry identifier"
     }
   ],
   "auth": {
@@ -8142,6 +8148,306 @@
               ]
             },
             "description": "### GET /api/v1/audits/:id\nGet single audit log details by primary ID with full before/after values, IP address, user agent, branch, and actor details."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "21 Contact & Support Management",
+      "description": "Public portal contact message submission and administrative support inquiry resolution management.",
+      "item": [
+        {
+          "name": "Submit Contact Message",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const data = body && body.data ? body.data : {};",
+                  "if (data.id) {",
+                  "    pm.collectionVariables.set('contactId', String(data.id));",
+                  "    try { pm.environment.set('contactId', String(data.id)); } catch(e) {}",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Jasmin Korat\",\n  \"email\": \"jasminkorat04@gmail.com\",\n  \"subject\": \"Need help with onboarding\",\n  \"message\": \"Tell us about your PG property and what you need.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contact",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contact"
+              ]
+            },
+            "description": "### POST /api/v1/contact\nPublic. Submit a contact message / support inquiry directly from the portal \"Send a message\" contact screen.\n\n**Body keys**\n| Key | Type | Required | Meaning |\n| --- | --- | --- | --- |\n| `full_name` / `name` | string | Yes | Sender full name (2-150 chars) |\n| `email` | string | Yes | Sender email address |\n| `subject` | string | Yes | Subject of inquiry (2-255 chars) |\n| `message` | string | Yes | Detailed note/message (5-5000 chars) |"
+          },
+          "response": []
+        },
+        {
+          "name": "Contact Message Stats",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contact/stats",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contact",
+                "stats"
+              ]
+            },
+            "description": "### GET /api/v1/contact/stats\nAdmin / Super Admin. Get overall KPI counters for support messages:\n- `total`: Total inquiries received\n- `pending`: Pending review\n- `in_progress`: Under handling\n- `resolved`: Resolved inquiries\n- `archived`: Archived inquiries"
+          },
+          "response": []
+        },
+        {
+          "name": "List Contact Messages",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contact?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contact"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Page number (defaults to 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Records per page (defaults to 10)"
+                },
+                {
+                  "key": "status",
+                  "value": "pending",
+                  "disabled": true,
+                  "description": "Filter by status: pending, in_progress, resolved, archived"
+                },
+                {
+                  "key": "search",
+                  "value": "Jasmin",
+                  "disabled": true,
+                  "description": "Search across name, email, subject, or message content"
+                },
+                {
+                  "key": "start_date",
+                  "value": "2026-11-01",
+                  "disabled": true,
+                  "description": "Filter by created_at start date (YYYY-MM-DD)"
+                },
+                {
+                  "key": "end_date",
+                  "value": "2026-11-30",
+                  "disabled": true,
+                  "description": "Filter by created_at end date (YYYY-MM-DD)"
+                }
+              ]
+            },
+            "description": "### GET /api/v1/contact\nAdmin / Super Admin. List paginated contact messages with multi-field search and status filters."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Contact Message Details",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contact/{{contactId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contact",
+                "{{contactId}}"
+              ]
+            },
+            "description": "### GET /api/v1/contact/:id\nAdmin / Super Admin. Retrieve single support inquiry details by ID with resolver info."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Contact Message Status",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"resolved\",\n  \"reply_notes\": \"Followed up with owner via email and provided operational assistance.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contact/{{contactId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contact",
+                "{{contactId}}",
+                "status"
+              ]
+            },
+            "description": "### PATCH /api/v1/contact/:id/status\nAdmin / Super Admin. Update inquiry status (pending, in_progress, resolved, archived) and save administrative resolution notes."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Contact Message",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/contact/{{contactId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "contact",
+                "{{contactId}}"
+              ]
+            },
+            "description": "### DELETE /api/v1/contact/:id\nAdmin / Super Admin. Soft-deletes a support message."
           },
           "response": []
         }

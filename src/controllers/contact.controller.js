@@ -45,7 +45,7 @@ export const submitMessage = async (req, res, next) => {
 
     return success(
       res,
-      'Your message has been sent successfully. We will follow up by email shortly.',
+      'Your message has been sent successfully.',
       result,
       HTTP_STATUS.CREATED
     );

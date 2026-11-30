@@ -1,6 +1,5 @@
 import moment from 'moment';
 import db from '../config/db.js';
-import emailService from './email.service.js';
 import { AppError } from '../utils/apiResponse.js';
 import { HTTP_STATUS } from '../constants/index.js';
 
@@ -81,30 +80,6 @@ class ContactService {
     });
 
     const createdRecord = await db('contact_messages').where({ id: insertedId }).first();
-
-    // Enqueue transactional emails asynchronously with error boundaries
-    try {
-      // 1. Notify Support Team
-      await emailService.sendContactSupportNotificationEmail({
-        name: clean_name,
-        email: clean_email,
-        subject: clean_subject,
-        message: clean_message,
-        contactId: insertedId,
-        createdAt: createdRecord?.created_at,
-      });
-
-      // 2. Send Auto-Acknowledgement to Submitter
-      await emailService.sendContactUserAcknowledgementEmail({
-        name: clean_name,
-        email: clean_email,
-        subject: clean_subject,
-        message: clean_message,
-        contactId: insertedId,
-      });
-    } catch (emailErr) {
-      console.error('[ContactService] Email notification dispatch failed:', emailErr.message);
-    }
 
     return this.formatMessage(createdRecord);
   };
